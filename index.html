@@ -73,7 +73,18 @@ footer{text-align:center;padding:25px;color:#888}
 </select>
 
 <button id="submitBtn" type="submit">SUBMIT REGISTRATION</button>
-<h3>UPI PAYMENT</h3>
+<h3>SELECT PAYMENT METHOD</h3>
+
+<label>
+<input type="radio" name="paymentMethod" value="upi" checked>
+UPI Payment
+</label>
+
+<label>
+<input type="radio" name="paymentMethod" value="cash">
+Cash Payment
+</label>
+ <h3>UPI PAYMENT</h3>
 <p>Registration Fee: ₹30</p>
 <img src="Screenshot_2026_1218_074555.png"
 alt="UPI QR Code"
@@ -229,6 +240,21 @@ async function updateStatus(id, status) {
 firebase.auth().onAuthStateChanged(user => {
   if (user) loadRegistrations();
 });
+</script>
+<script>
+const paymentOptions = document.querySelectorAll('input[name="paymentMethod"]');
+const qrImage = document.querySelector('img[src="Screenshot_2026_1218_074555.png"]');
+
+function updatePaymentDisplay() {
+  const selected = document.querySelector('input[name="paymentMethod"]:checked').value;
+  qrImage.style.display = selected === "upi" ? "block" : "none";
+}
+
+paymentOptions.forEach(option => {
+  option.addEventListener("change", updatePaymentDisplay);
+});
+
+updatePaymentDisplay();
 </script>
 </body>
 </html>
