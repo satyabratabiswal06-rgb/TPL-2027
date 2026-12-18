@@ -172,6 +172,14 @@ document.getElementById("regForm").addEventListener("submit", async function(e){
   <div id="admin-dashboard" style="display:none;">
     <h3>Player Registrations</h3>
     <div id="player-list">Loading...</div>
+  <hr style="border:1px solid gold;margin:25px 0;">
+
+<h3 style="color:gold;">APPROVED PLAYERS</h3>
+<p>Total Approved Players: <span id="approved-count">0</span></p>
+
+<div id="approved-player-list">
+  Loading...
+</div>
   </div>
 </section>
 
@@ -242,6 +250,37 @@ status.textContent = "Registration Status: " + (p.status || "pending");
     item.append(name, mobile, payment, paymentStatus, status, verify, rejectPayment, approve, reject);
     list.appendChild(item);
   });
+const approvedList = document.getElementById("approved-player-list");
+const approvedCount = document.getElementById("approved-count");
+
+approvedList.innerHTML = "";
+let totalApproved = 0;
+
+snapshot.forEach(doc => {
+  const p = doc.data();
+  if (p.status !== "approved") return;
+
+  totalApproved++;
+
+  const item = document.createElement("div");
+  item.style.cssText = "border:1px solid gold;padding:12px;margin:10px 0;border-radius:8px;";
+
+  item.innerHTML = `
+    <p>Name: ${p.name || ""}</p>
+    <p>Mobile: ${p.mobile || ""}</p>
+    <p>Age: ${p.age || ""}</p>
+    <p>Playing Role: ${p.role || ""}</p>
+    <p>Batting Style: ${p.batting || ""}</p>
+    <p>Bowling Style: ${p.bowling || ""}</p>
+    <p>Payment Method: ${p.paymentMethod || ""}</p>
+    <p>Payment Status: ${p.paymentStatus || ""}</p>
+    <p>Registration Status: ${p.status || ""}</p>
+  `;
+
+  approvedList.appendChild(item);
+});
+
+approvedCount.textContent = totalApproved;
 }
 
 async function updateStatus(id, status) {
