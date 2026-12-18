@@ -216,15 +216,21 @@ async function loadRegistrations() {
     name.textContent = "Name: " + (p.name || "");
     const mobile = document.createElement("p");
     mobile.textContent = "Mobile: " + (p.mobile || "");
-    const status = document.createElement("p");
-    status.textContent = "Status: " + (p.status || "pending");
+    const payment = document.createElement("p");
+payment.textContent = "Payment Method: " + (p.paymentMethod || "Not selected");
+
+const paymentStatus = document.createElement("p");
+paymentStatus.textContent = "Payment Status: " + (p.paymentStatus || "pending");
+
+const status = document.createElement("p");
+status.textContent = "Registration Status: " + (p.status || "pending");
     const approve = document.createElement("button");
     approve.textContent = "Approve";
     approve.onclick = () => updateStatus(doc.id, "approved");
     const reject = document.createElement("button");
     reject.textContent = "Reject";
     reject.onclick = () => updateStatus(doc.id, "rejected");
-    item.append(name, mobile, status, approve, reject);
+    item.append(name, mobile, payment, paymentStatus, status, approve, reject);
     list.appendChild(item);
   });
 }
