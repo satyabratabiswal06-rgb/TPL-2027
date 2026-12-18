@@ -221,7 +221,14 @@ payment.textContent = "Payment Method: " + (p.paymentMethod || "Not selected");
 
 const paymentStatus = document.createElement("p");
 paymentStatus.textContent = "Payment Status: " + (p.paymentStatus || "pending");
+const verify = document.createElement("button");
+verify.textContent = "VERIFY PAYMENT";
+verify.onclick = () => verifyPayment(doc.id, "verified");
 
+const rejectPayment = document.createElement("button");
+rejectPayment.textContent = "REJECT PAYMENT";
+rejectPayment.onclick = () => verifyPayment(doc.id, "rejected");
+   
 const status = document.createElement("p");
 status.textContent = "Registration Status: " + (p.status || "pending");
     const approve = document.createElement("button");
@@ -230,7 +237,7 @@ status.textContent = "Registration Status: " + (p.status || "pending");
     const reject = document.createElement("button");
     reject.textContent = "Reject";
     reject.onclick = () => updateStatus(doc.id, "rejected");
-    item.append(name, mobile, payment, paymentStatus, status, approve, reject);
+    item.append(name, mobile, payment, paymentStatus, status, verify, rejectPayment, approve, reject);
     list.appendChild(item);
   });
 }
@@ -243,6 +250,18 @@ async function updateStatus(id, status) {
     alert("Update failed: " + error.message);
   }
 }
+ async function verifyPayment(id, paymentStatus) {
+  try {
+    await db.collection("registrations").doc(id).update({
+      paymentStatus: paymentStatus,
+      status: paymentStatus === "verified" ? "approved" : "rejected"
+    });
+    alert("Payment status updated!");
+    loadRegistrations();
+  } catch(error) {
+    alert("Payment update failed: " + error.message);
+  }
+ }
 
 firebase.auth().onAuthStateChanged(user => {
   if (user) loadRegistrations();
