@@ -3,21 +3,23 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TPL 2027 | Player Registration</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TPL 2027 Registration</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#080808;color:white}
-header{text-align:center;padding:35px 15px;background:linear-gradient(135deg,#171717,#493000)}
-header h1{font-size:38px;color:#ffc400}
-header p{margin-top:10px;color:#ddd}
-.container{max-width:520px;margin:25px auto;padding:20px}
-.card{background:#171717;border:1px solid #695000;border-radius:15px;padding:22px}
-h2{color:#ffc400;margin-bottom:20px;text-align:center}
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial}
+header{text-align:center;padding:35px 12px;background:linear-gradient(130deg,#171717,#594000)}
+h1{color:#ffc400;font-size:38px;margin:0}
+header p{color:#ddd}
+.container{max-width:520px;margin:25px auto;padding:15px}
+.card{background:#171717;border:1px solid #a17b00;border-radius:15px;padding:22px}
+h2{text-align:center;color:#ffc400}
 label{display:block;margin:15px 0 7px}
-input,select{width:100%;padding:13px;border-radius:7px;border:1px solid #555;background:#252525;color:white;font-size:15px}
-button{width:100%;padding:14px;margin-top:22px;background:#ffc400;color:black;border:0;border-radius:8px;font-size:17px;font-weight:bold}
-.note{text-align:center;color:#aaa;margin-top:18px;font-size:13px}
+input,select{width:100%;padding:13px;border-radius:7px;border:1px solid #555;background:#252525;color:white;font-size:16px}
+button{width:100%;padding:15px;margin-top:22px;background:#ffc400;color:#111;border:0;border-radius:8px;font-size:17px;font-weight:bold}
+button:disabled{opacity:.5}
+.note{text-align:center;color:#bbb;font-size:13px;margin-top:18px}
+#message{text-align:center;margin-top:15px;overflow-wrap:anywhere}
 footer{text-align:center;padding:25px;color:#888}
 </style>
 </head>
@@ -25,20 +27,26 @@ footer{text-align:center;padding:25px;color:#888}
 <header>
 <h1>🏆 TPL 2027</h1>
 <p>THAILO PREMIER LEAGUE</p>
-<p>PLAYER REGISTRATION</p>
+<p>OFFICIAL PLAYER REGISTRATION</p>
 </header>
+
 <div class="container">
 <div class="card">
-<h2>Registration Form</h2>
+<h2>Player Registration</h2>
+
 <form id="regForm">
 <label>Player Full Name</label>
-<input type="text" id="name" required placeholder="Enter your name">
+<input id="name" required maxlength="60" placeholder="Enter full name">
+
 <label>Mobile Number</label>
-<input type="tel" id="mobile" required pattern="[0-9]{10}" placeholder="10 digit number">
+<input id="mobile" type="tel" required pattern="[0-9]{10}" maxlength="10" placeholder="10 digit number">
+
 <label>Village / Address</label>
-<input type="text" id="address" required placeholder="Enter your address">
+<input id="address" required maxlength="100" placeholder="Enter village">
+
 <label>Age</label>
-<input type="number" id="age" required min="10" max="60" placeholder="Enter your age">
+<input id="age" type="number" required min="10" max="60" placeholder="Enter age">
+
 <label>Playing Role</label>
 <select id="role" required>
 <option value="">Select role</option>
@@ -47,12 +55,14 @@ footer{text-align:center;padding:25px;color:#888}
 <option>All Rounder</option>
 <option>Wicket Keeper</option>
 </select>
+
 <label>Batting Style</label>
 <select id="batting" required>
 <option value="">Select batting style</option>
 <option>Right Hand</option>
 <option>Left Hand</option>
 </select>
+
 <label>Bowling Style</label>
 <select id="bowling" required>
 <option value="">Select bowling style</option>
@@ -61,18 +71,77 @@ footer{text-align:center;padding:25px;color:#888}
 <option>Spin</option>
 <option>Not Applicable</option>
 </select>
-<button type="submit">SUBMIT REGISTRATION</button>
+
+<button id="submitBtn" type="submit">SUBMIT REGISTRATION</button>
 </form>
+
+<div id="message" role="status"></div>
 <p class="note">Registration Fee: ₹30 per player</p>
+<p class="note">Your registration will remain pending until admin approval.</p>
 </div>
 </div>
+
 <footer>© 2027 TPL | THAILO PREMIER LEAGUE</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
 <script>
-document.getElementById("regForm").addEventListener("submit",function(e){
-e.preventDefault();
-alert("Form design ready! Database connection will be added next.");
+const firebaseConfig = {
+ apiKey: "AIzaSyBdWwjZsppgTZhPX0A_NHqLqjwuHYPg3Wc",
+ authDomain: "tpl-2027-837d7.firebaseapp.com",
+ projectId: "tpl-2027-837d7",
+ storageBucket: "tpl-2027-837d7.firebasestorage.app",
+ messagingSenderId: "1038230312580",
+ appId: "1:1038230312580:web:7c0d77ef3d5a15f3ef94d1",
+ measurementId: "G-9RM71FZQLS"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+document.getElementById("regForm").addEventListener("submit", async function(e){
+ e.preventDefault();
+
+ const btn = document.getElementById("submitBtn");
+ const msg = document.getElementById("message");
+
+ btn.disabled = true;
+ btn.textContent = "Submitting...";
+ msg.textContent = "";
+
+ const player = {
+  name: document.getElementById("name").value.trim(),
+  mobile: document.getElementById("mobile").value.trim(),
+  address: document.getElementById("address").value.trim(),
+  age: Number(document.getElementById("age").value),
+  role: document.getElementById("role").value,
+  batting: document.getElementById("batting").value,
+  bowling: document.getElementById("bowling").value,
+  registrationFee: 30,
+  paymentStatus: "unpaid",
+  status: "pending",
+  createdAt: firebase.firestore.FieldValue.serverTimestamp()
+ };
+
+ try {
+  const result = await db.collection("registrations").add(player);
+  msg.style.color = "#69e69a";
+  msg.innerHTML = "Registration Successful!<br>Your Registration ID: " + result.id;
+  document.getElementById("regForm").reset();
+ } catch(error) {
+  console.error(error);
+  msg.style.color = "#ff7777";
+  if(error.code === "permission-denied") {
+   msg.textContent = "Database permission denied. Admin security rules need an update.";
+  } else {
+   msg.textContent = "Registration failed. Please try again.";
+  }
+ } finally {
+  btn.disabled = false;
+  btn.textContent = "SUBMIT REGISTRATION";
+}
 });
 </script>
 </body>
-  </html>
-  
+</html>
