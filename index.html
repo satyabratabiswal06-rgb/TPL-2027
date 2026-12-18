@@ -143,5 +143,86 @@ document.getElementById("regForm").addEventListener("submit", async function(e){
 }
 });
 </script>
+<section id="admin-panel" style="background:#111;color:white;padding:20px;margin:20px;border:1px solid gold;border-radius:12px;">
+  <h2 style="color:gold;">TPL 2027 Admin Login</h2>
+  <input id="admin-email" type="email" placeholder="Admin Email" style="padding:12px;width:90%;margin:8px 0;">
+  <input id="admin-password" type="password" placeholder="Password" style="padding:12px;width:90%;margin:8px 0;">
+  <button onclick="adminLogin()" style="padding:12px;background:gold;border:0;">Login</button>
+  <button onclick="adminLogout()" style="padding:12px;">Logout</button>
+  <p id="admin-message"></p>
+  <div id="admin-dashboard" style="display:none;">
+    <h3>Player Registrations</h3>
+    <div id="player-list">Loading...</div>
+  </div>
+</section>
+
+<script>
+async function adminLogin() {
+  const email = document.getElementById("admin-email").value;
+  const password = document.getElementById("admin-password").value;
+  try {
+    await firebase.auth().signInWithEmailAndPassword(email, password);
+    document.getElementById("admin-message").innerText = "Login Successful!";
+    loadRegistrations();
+  } catch(error) {
+    document.getElementById("admin-message").innerText = error.message;
+  }
+}
+
+async function adminLogout() {
+  await firebase.auth().signOut();
+  document.getElementById("admin-dashboard").style.display = "none";
+  document.getElementById("admin-message").innerText = "Logged Out";
+}
+
+async function loadRegistrations() {
+  const user = firebase.auth().currentUser;
+  if (!user) return;
+
+  const adminDoc = await db.collection("admins").doc(user.uid).get();
+  if (!adminDoc.exists) {
+    document.getElementById("admin-message").innerText = "Admin access not found!";
+    return;
+  }
+
+  document.getElementById("admin-dashboard").style.display = "block";
+  const snapshot = await db.collection("registrations").get();
+  const list = document.getElementById("player-list");
+  list.innerHTML = "";
+
+  snapshot.forEach(doc => {
+    const p = doc.data();
+    const item = document.createElement("div");
+    item.style.cssText = "border:1px solid gold;padding:12px;margin:10px 0;border-radius:8px;";
+    const name = document.createElement("p");
+    name.textContent = "Name: " + (p.name || "");
+    const mobile = document.createElement("p");
+    mobile.textContent = "Mobile: " + (p.mobile || "");
+    const status = document.createElement("p");
+    status.textContent = "Status: " + (p.status || "pending");
+    const approve = document.createElement("button");
+    approve.textContent = "Approve";
+    approve.onclick = () => updateStatus(doc.id, "approved");
+    const reject = document.createElement("button");
+    reject.textContent = "Reject";
+    reject.onclick = () => updateStatus(doc.id, "rejected");
+    item.append(name, mobile, status, approve, reject);
+    list.appendChild(item);
+  });
+}
+
+async function updateStatus(id, status) {
+  try {
+    await db.collection("registrations").doc(id).update({status:status});
+    loadRegistrations();
+  } catch(error) {
+    alert("Update failed: " + error.message);
+  }
+}
+
+firebase.auth().onAuthStateChanged(user => {
+  if (user) loadRegistrations();
+});
+</script>
 </body>
 </html>
