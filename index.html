@@ -119,7 +119,7 @@ document.getElementById("regForm").addEventListener("submit", async function(e){
   batting: document.getElementById("batting").value,
   bowling: document.getElementById("bowling").value,
   registrationFee: 30,
-  paymentStatus: "unpaid",
+  paymentStatus: "pending",
   status: "pending",
   createdAt: firebase.firestore.FieldValue.serverTimestamp()
  };
