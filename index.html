@@ -277,7 +277,17 @@ snapshot.forEach(doc => {
     <p>Registration Status: ${p.status || ""}</p>
   `;
 
-  approvedList.appendChild(item);
+  const reject = document.createElement("button");
+reject.textContent = "REJECT PLAYER";
+reject.style.cssText = "background:red;color:white;padding:10px;border:0;border-radius:5px;";
+reject.onclick = () => {
+  if (confirm("Are you sure you want to reject this player?")) {
+    updateStatus(doc.id, "rejected");
+  }
+};
+
+item.appendChild(reject);
+ approvedList.appendChild(item);
 });
 
 approvedCount.textContent = totalApproved;
