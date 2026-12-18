@@ -210,7 +210,8 @@ async function loadRegistrations() {
 
   snapshot.forEach(doc => {
     const p = doc.data();
-    const item = document.createElement("div");
+    if (p.status !== "pending") return;
+   const item = document.createElement("div");
     item.style.cssText = "border:1px solid gold;padding:12px;margin:10px 0;border-radius:8px;";
     const name = document.createElement("p");
     name.textContent = "Name: " + (p.name || "");
